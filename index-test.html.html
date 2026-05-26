@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Web dengan Leaflet</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .info {
+            background-color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>?? Peta Interaktif dengan Leaflet</h1>
+    <div class="info">
+        <strong>?? Informasi:</strong> Geser dan zoom peta untuk menjelajahi area.
+    </div>
+    <div id="map"></div>
+
+    <script>
+        // Inisialisasi peta
+        var map = L.map('map').setView([-4.695, 118.945], 13);
+
+        //Tambah marker di P. Kapoposang
+        var marker = L.marker([-4.695, 118.945])
+            .addTo(map)
+            .bindPopup(
+                '<b>Titik Lokasi Pengamatan</b><br>'+
+                'P. Kapoposang, Sulawesi Selatan<br>'+
+                'Koordinat: 4°41\'42" LS, 118°56\'42" BT'
+            );
+        
+        // Tambahkan tile layer (peta dasar)
+       var satellite = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            attribution: '&copy; Google Maps',
+            maxZoom: 20 // Google maps support zoom
+        });
+        
+        var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
+        });
+        
+        // Tampilkan satellite sebagai default
+        satellite.addTo(map);
+
+        // Tambahkan kontrol untuk ganti basemap
+        var baseMaps = {
+            "Satellite": satellite,
+            "OpenStreetMap": osm
+        };
+
+        L.control.layers(baseMaps).addTo(map);
+        
+        // Tambahkan scale bar
+        L.control.scale({
+            position: 'bottomleft', // BARU: eksplisit
+            metric: false,
+            imperial: true
+        }).addTo(map);
+        
+        //Keterangan di kanan bawah
+        var keterangan = L.control({position:'bottomright'});
+        keterangan.onAdd = function(map) {
+             var div = L.DomUtil.create('div', 'info-keterangan');
+             div.style.background = 'white';
+             div.style.padding = '8px';
+             div.style.borderRadius = '4px';
+             div.style.fontSize = '12px';
+             div.innerHTML = 'Peta ini merupakan distribusi<br>terumbu karang di Pulau<br>Kapoposang-Sulawesi.<br>Sumber data: Alien Coral Atlas';
+             return div;
+        };
+        keterangan.addTo(map);
+
+        // Pindahkan kontrol zoom ke kiri bawah
+        map.zoomControl.setPosition('bottomleft');
+        
+        console.log('Peta berhasil dimuat!');
+    </script>
+</body>
+</html>
